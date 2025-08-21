@@ -1,6 +1,11 @@
 FROM manjarolinux/base:latest
 
 #########
+# *** Update packages base ***
+RUN pacman -Syu --noconfirm
+#########
+
+#########
 # *** Basic packages ***
 RUN pacman -Syy --noconfirm --needed \
 	openssh \
