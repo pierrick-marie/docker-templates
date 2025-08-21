@@ -47,7 +47,7 @@ services:
       - 8002:80
     environment:
       WORDPRESS_DB_HOST: mariadb
-      # Workpress database confogured in ./config/databases/01-wordpress.sql
+      # Wordpress database configured in ./config/databases/01-wordpress.sql
       WORDPRESS_DB_USER: wordpress
       WORDPRESS_DB_PASSWORD: p
       WORDPRESS_DB_NAME: wordpress
