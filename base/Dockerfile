@@ -16,22 +16,26 @@ RUN pacman -Syy --noconfirm --needed \
     	cmake \
     	libseccomp \
     	libtool \
-    	python-pip \
-	fuse-common \
-	extra/fuse2 \
-	extra/fuse3
+    	python-pip
 #########
 
-#########
-# *** NodeJs, yarn and nodemon ***
-RUN pacman -Syy --noconfirm --needed nodejs npm yarn
-RUN npm install -g nodemon
-#########
+# #########
+# # *** Php and composer ***
+# RUN pacman -Syy --noconfirm --needed php composer
+# COPY ./config/php.ini /etc/php/php.ini
+# #########
 
-#########
-# *** Chromium (needed for Electron) ***
-RUN pacman -Syy --noconfirm --needed chromium
-#########
+# #########
+# # *** Apache and Php module ***
+# RUN pacman -Syy --noconfirm --needed apache php-apache
+# COPY ./config/httpd.conf /etc/httpd/conf/httpd.conf
+# COPY ./config/httpd-userdir.conf /etc/httpd/conf/extra/httpd-userdir.conf
+# #########
+
+# #########
+# # *** MariaDB Client ***
+# RUN pacman -Syy --noconfirm --needed extra/mariadb-clients
+# #########
 
 #########
 # *** emacs-nox (just because I like him :) *** 
@@ -58,9 +62,9 @@ RUN echo "root:root" | chpasswd
 RUN echo "cd /root ;" > /root/.bashrc
 # Setup emacs
 RUN echo "(setq make-backup-files nil)" > /root/.emacs
-# Default apache file
-RUN echo "<h2>Hello Manjaro from Root</h2>" > /srv/http/index.php && \
-	echo "<?php phpinfo(); ?>" >> /srv/http/index.php
+# # Default apache file
+# RUN echo "<h2>Hello Manjaro from Root</h2>" > /srv/http/index.php && \
+# 	echo "<?php phpinfo(); ?>" >> /srv/http/index.php
 #########
 
 #########
@@ -69,18 +73,18 @@ RUN echo "<h2>Hello Manjaro from Root</h2>" > /srv/http/index.php && \
 # Default build from https://github.com/manjaro/manjaro-docker
 RUN id -u builder &>/dev/null || (useradd -d /builder -m builder && \
 	echo "builder ALL=(ALL) NOPASSWD: ALL" >>/etc/sudoers) 
-# Add builder to video group, needed by electron ;)
-RUN usermod -a -G video builder
+# # Add builder to video group, needed by electron ;)
+# RUN usermod -a -G video builder
 #########
 
 #########
-# *** Start up script ***
-COPY ./config/node-start.sh /usr/local/bin/node-start.sh
-# Rendre le script exécutable
-RUN chmod +x /usr/local/bin/node-start.sh
-# Start up script to finish configuration and run services
-# Do not edit this line !
-CMD ["/usr/local/bin/node-start.sh"]
+# # *** Start up script ***
+# COPY ./config/apache-start.sh /usr/local/bin/apache-start.sh
+# # Rendre le script exécutable
+# RUN chmod +x /usr/local/bin/apache-start.sh
+# # Start up script to finish configuration and run services
+# # Do not edit this line !
+# CMD ["/usr/local/bin/apache-start.sh"]
 #########
 
 #########
@@ -93,12 +97,11 @@ COPY ./config/bashrc /builder/.bashrc
 RUN echo "(setq make-backup-files nil)" > /builder/.emacs
 # Create directory to develop
 RUN mkdir /builder/projects
-RUN mkdir /builder/oclock
 # Create www directory for apache user dir 
-RUN mkdir /builder/www
-# Default apache file
-RUN echo "<h2>Hello Manjaro from Builder</h2>" > /builder/www/index.php && \
-	echo "<?php phpinfo(); ?>" >> /builder/www/index.php
+# RUN mkdir /builder/www
+# # Default apache file
+# RUN echo "<h2>Hello Manjaro from Builder</h2>" > /builder/www/index.php && \
+# 	echo "<?php phpinfo(); ?>" >> /builder/www/index.php
 # Setup read access for apache
 RUN sudo chmod -R 755 /builder
 RUN sudo chown -R builder:builder /builder
