@@ -1,5 +1,3 @@
-version: '3.1'
-
 services:
 
   mariadb:
@@ -39,8 +37,12 @@ services:
         condition: service_started
 
   wordpress:
-    container_name: wordpress
-    image: wordpress:latest
+    container_name: my-wordpress
+    image: my-wordpress:latest
+    build:
+      # Script to build image
+      context: ./wordpress
+      dockerfile: Dockerfile
     restart: always
     ports:
       # Available from localhost on port 8002
