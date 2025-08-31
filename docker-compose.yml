@@ -61,7 +61,8 @@ services:
         condition: service_started
     volumes:
       # Docker volume to store data
-      - wordpress:/var/www/html
+      # - wordpress:/var/www/html
+      - /home/pirik/Documents/projets/web/voiles-et-visas/code/voiles-visas/:/var/www/html
 
   base:
     container_name: my-base
