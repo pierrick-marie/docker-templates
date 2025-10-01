@@ -11,6 +11,7 @@ RUN sed -i "/* That's all, stop editing! Happy publishing. */i define('ALTERNATE
 # Install npm
 RUN apt update
 RUN apt install -y npm
+RUN apt install -y git
 
 # Install WP-CLI
 RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
