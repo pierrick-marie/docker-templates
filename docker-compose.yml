@@ -36,9 +36,18 @@ services:
       mariadb:
         condition: service_started
 
+
+
+
+
+
+
+# ******************************************
+# My Wordpress
+# ******************************************
   wordpress:
     container_name: my-wordpress
-    image: my-wordpress:latest
+    image: wordpress/my-server:latest
     build:
       # Script to build image
       context: ./wordpress
@@ -46,110 +55,149 @@ services:
     restart: always
     ports:
       # Available from localhost on port 8002
-      - 8002:80
+      - 8080:80
     environment:
       WORDPRESS_DB_HOST: mariadb
       # Wordpress database configured in ./config/databases/01-wordpress.sql
       WORDPRESS_DB_USER: wordpress
       WORDPRESS_DB_PASSWORD: p
       WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: true
     networks:
       # Same network for all containers
       - my-dev-network
     depends_on:
       mariadb:
         condition: service_started
+    user: 
+      "33:33"
     volumes:
+      - /home/pirik/Documents/projets/web/voiles-et-visas/code/src/:/var/www/html
       # Docker volume to store data
       # - wordpress:/var/www/html
-      - /home/pirik/Documents/projets/web/voiles-et-visas/code/voiles-visas/:/var/www/html
+# ******************************************
 
-  base:
-    container_name: my-base
-    image: manjaro/my-base:latest
-    build:
-      # Script to build image 
-      # The image is based on Manjaro:latest
-      context: ./base
-      dockerfile: Dockerfile
 
-  my-php:
-    container_name: my-php
-    image: manjaro/my-php:latest
-    build:
-      # Script to build image 
-      # The image is based on Manjaro:latest
-      context: ./php
-      dockerfile: Dockerfile
+
+
+
+
+
+
+
+
+
+
+
+# ******************************************
+# My Base
+# ******************************************
+  # base:
+  #   container_name: my-base
+  #   image: manjaro/my-base:latest
+  #   build:
+  #     # Script to build image 
+  #     # The image is based on Manjaro:latest
+  #     context: ./base
+  #     dockerfile: Dockerfile
+# ******************************************
+
+
+
+
+
+
+
+
+# ******************************************
+# My PHP
+# ******************************************
+  # my-php:
+  #   container_name: my-php
+  #   image: manjaro/my-php:latest
+  #   build:
+  #     # Script to build image 
+  #     # The image is based on Manjaro:latest
+  #     context: ./php
+  #     dockerfile: Dockerfile
     
-    # # Allow start X window
-    # privileged: true
+  #   # # Allow start X window
+  #   # privileged: true
 
-    ports:
-      # Apache available from localhost on port 8080 
-      - "127.0.0.1:8080:80"
-      # Others, pre-configured ports
-      - "127.0.0.1:8081:8081"
-      - "127.0.0.1:8082:8082"
-      - "127.0.0.1:8083:8083"
-      - "127.0.0.1:8084:8084"
-      - "127.0.0.1:8085:8085"
-    volumes:
-      # example: mount home projects into /builder (home of builder user)
-      - ~/Documents/projets/:/builder/projects
+  #   ports:
+  #     # Apache available from localhost on port 8080 
+  #     - "127.0.0.1:8080:80"
+  #     # Others, pre-configured ports
+  #     # - "127.0.0.1:8081:8081"
+  #     # - "127.0.0.1:8082:8082"
+  #     # - "127.0.0.1:8083:8083"
+  #     # - "127.0.0.1:8084:8084"
+  #     # - "127.0.0.1:8085:8085"
+  #   volumes:
+  #     # example: mount home projects into /builder (home of builder user)
+  #     # - ~/.ssh/:/root/.ssh
+  #     # - ~/Documents/projets/:/builder/projects
+  #     - ~/Documents/projets/web/voiles-et-visas/code/voiles-visas/:/srv/http/
+  #   user: "33:33"
     
-    # environment:
-    #   DISPLAY: $DISPLAY
-    # # WARNING: Do not override command instruction !
-    #   # command: nothing
+  #   # environment:
+  #   #   DISPLAY: $DISPLAY
+  #   # # WARNING: Do not override command instruction !
+  #   #   # command: nothing
 
-    # keep container running
-    tty: true
-    networks:
-      # Same network for all containers
-      - my-dev-network
-    depends_on:
-      mariadb:
-        condition: service_started
+  #   # keep container running
+  #   tty: true
+  #   networks:
+  #     # Same network for all containers
+  #     - my-dev-network
+  #   depends_on:
+  #     mariadb:
+  #       condition: service_started
+# ******************************************
 
-  my-node:
-    container_name: my-node
-    image: manjaro/my-node:latest
-    build:
-      # Script to build image 
-      # The image is based on Manjaro:latest
-      context: ./node
-      dockerfile: Dockerfile
-    # Allow start X window
-    privileged: true
-    ports:
-      # Nodes and other default port available from localhost
-      - "127.0.0.1:3000:3000"
-      - "127.0.0.1:3001:3001"
-      - "127.0.0.1:3002:3002"
-      - "127.0.0.1:3003:3003"
-      - "127.0.0.1:3004:3004"
-      - "127.0.0.1:3005:3005"
-    volumes:
-      # mount X11 folder, needed for Electron
-      - /tmp/.X11-unix:/tmp/.X11-unix
-      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
-      # example: mount home projects into /builder (home of builder user)
-      - ~/Documents/projets/:/builder/projects
-    environment:
-      DISPLAY: $DISPLAY
 
-    # WARNING: Do not override command !
-      # command: nothing
+
+
+
+
+  # my-node:
+  #   container_name: my-node
+  #   image: manjaro/my-node:latest
+  #   build:
+  #     # Script to build image 
+  #     # The image is based on Manjaro:latest
+  #     context: ./node
+  #     dockerfile: Dockerfile
+  #   # Allow start X window
+  #   privileged: true
+  #   ports:
+  #     # Nodes and other default port available from localhost
+  #     - "127.0.0.1:3000:3000"
+  #     - "127.0.0.1:3001:3001"
+  #     - "127.0.0.1:3002:3002"
+  #     - "127.0.0.1:3003:3003"
+  #     - "127.0.0.1:3004:3004"
+  #     - "127.0.0.1:3005:3005"
+  #   volumes:
+  #     # mount X11 folder, needed for Electron
+  #     - /tmp/.X11-unix:/tmp/.X11-unix
+  #     - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+  #     # example: mount home projects into /builder (home of builder user)
+  #     # - ~/Documents/projets/:/builder/projects
+  #   environment:
+  #     DISPLAY: $DISPLAY
+
+  #   # WARNING: Do not override command !
+  #     # command: nothing
     
-    # keep container running
-    tty: true
-    networks:
-      # Same network for all containers
-      - my-dev-network
-    depends_on:
-      mariadb:
-        condition: service_started
+  #   # keep container running
+  #   tty: true
+  #   networks:
+  #     # Same network for all containers
+  #     - my-dev-network
+  #   depends_on:
+  #     mariadb:
+  #       condition: service_started
 
 networks:
   my-dev-network:
