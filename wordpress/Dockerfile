@@ -4,6 +4,9 @@ FROM wordpress:php8.4-apache
 # COPY ./config/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY ./config/ports.conf /etc/apache2/ports.conf
 
+# Increase execution time
+COPY ./config/php.ini /usr/local/etc/php/conf.d/custom.ini
+
 RUN echo "root:root" | chpasswd
 
 RUN apt update
@@ -30,5 +33,9 @@ RUN mv composer.phar /usr/local/bin/composer
 
 # Wordpress CLI
 RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
-    && chmod +x wp-cli.phar \
-    && mv wp-cli.phar /usr/local/bin/wp
+	&& chmod +x wp-cli.phar \
+	&& mv wp-cli.phar /usr/local/bin/wp
+
+# To run VScode attached editor
+RUN chmod 775 /var/www/
+RUN chown root:www-data /var/www
