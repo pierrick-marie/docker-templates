@@ -14,6 +14,7 @@ RUN apt update
 RUN apt upgrade -y
 
 RUN apt install -y npm
+RUN apt install -y nano
 
 # RUN apt install -y git
 
