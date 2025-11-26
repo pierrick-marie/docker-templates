@@ -1,172 +1,71 @@
 services:
-  mariadb:
-    container_name: mariadb
-    image: mariadb:latest
+  postgresql:
+    container_name: postgres
+    image: postgres:15.15-trixie
     ports:
-      # Available from localhost on port 3307
-      - "127.0.0.1:3307:3306"
+      - "5432:5432"
     environment:
-      MARIADB_ROOT_PASSWORD: root
-      MARIADB_DATABASE: wordpress
-      MARIADB_USER: wordpress
-      MARIADB_PASSWORD: p
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=p
+      - POSTGRES_DB=postgres #optional (specify default database instead of $POSTGRES_DB)
     networks:
       # Same network for all containers
       - my-dev-network
     volumes:
       # Use a docker volume to store data
-      - db:/var/lib/mysql
+      - db_postgres:/var/lib/postgresql/data
 
-  phpmyadmin:
-    container_name: phpmyadmin
-    image: phpmyadmin:latest
+  adminer:
+    container_name: adminer
+    image: adminer:latest
     restart: always
     ports:
-      # Available from localhost on port 8001
-      - 127.0.0.1:8001:80
-    environment:
-      PMA_HOST: mariadb # hostname of the mariadb container
-      PMA_USER: root
-      PMA_PASSWORD: root
+      - 8080:8080
     networks:
       # Same network for all containers
       - my-dev-network
     depends_on:
-      mariadb:
+      postgresql:
         condition: service_started
 
-  # ******************************************
-  # My Wordpress
-  # ******************************************
-  wordpress:
-    container_name: my-wordpress
-    image: wordpress/my-server:latest
+  my-node:
+    container_name: my-node
+    image: manjaro/my-node:latest
     build:
       # Script to build image
-      context: ./wordpress
+      # The image is based on Manjaro:latest
+      context: ./node
       dockerfile: Dockerfile
-    restart: always
+    # Allow start X window
+    privileged: true
     ports:
-      # Available from localhost on port 8002
-      - 8080:80
+      # Nodes and other default port available from localhost
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3001"
+      - "127.0.0.1:3002:3002"
+      - "127.0.0.1:3003:3003"
+      - "127.0.0.1:3004:3004"
+      - "127.0.0.1:3005:3005"
+    volumes:
+      # mount X11 folder, needed for Electron
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+      # example: mount home projects into /builder (home of builder user)
+      - /home/pirik/Documents/oclock/block-B/:/builder/projects
     environment:
-      WORDPRESS_DB_HOST: mariadb
-      # Wordpress database configured in ./config/databases/01-wordpress.sql
-      WORDPRESS_DB_USER: wordpress
-      WORDPRESS_DB_PASSWORD: p
-      WORDPRESS_DB_NAME: wordpress
-      WORDPRESS_DEBUG: false
+      DISPLAY: $DISPLAY
+
+    # WARNING: Do not override command !
+    # command: nothing
+
+    # keep container running
+    tty: true
     networks:
       # Same network for all containers
       - my-dev-network
     depends_on:
-      mariadb:
+      postgresql:
         condition: service_started
-    user: "33:33"
-    volumes:
-      # Permanent volume, for VScode attached editor
-      - wordpress:/var/www
-      # Source code to edit
-      - /home/pirik/Documents/projets/web/voiles-et-visas/code/src/:/var/www/html
-# ******************************************
-
-# ******************************************
-# My Base
-# ******************************************
-# base:
-#   container_name: my-base
-#   image: manjaro/my-base:latest
-#   build:
-#     # Script to build image
-#     # The image is based on Manjaro:latest
-#     context: ./base
-#     dockerfile: Dockerfile
-# ******************************************
-
-# ******************************************
-# My PHP
-# ******************************************
-# my-php:
-#   container_name: my-php
-#   image: manjaro/my-php:latest
-#   build:
-#     # Script to build image
-#     # The image is based on Manjaro:latest
-#     context: ./php
-#     dockerfile: Dockerfile
-
-#   # # Allow start X window
-#   # privileged: true
-
-#   ports:
-#     # Apache available from localhost on port 8080
-#     - "127.0.0.1:8080:80"
-#     # Others, pre-configured ports
-#     # - "127.0.0.1:8081:8081"
-#     # - "127.0.0.1:8082:8082"
-#     # - "127.0.0.1:8083:8083"
-#     # - "127.0.0.1:8084:8084"
-#     # - "127.0.0.1:8085:8085"
-#   volumes:
-#     # example: mount home projects into /builder (home of builder user)
-#     # - ~/.ssh/:/root/.ssh
-#     # - ~/Documents/projets/:/builder/projects
-#     - ~/Documents/projets/web/voiles-et-visas/code/voiles-visas/:/srv/http/
-#   user: "33:33"
-
-#   # environment:
-#   #   DISPLAY: $DISPLAY
-#   # # WARNING: Do not override command instruction !
-#   #   # command: nothing
-
-#   # keep container running
-#   tty: true
-#   networks:
-#     # Same network for all containers
-#     - my-dev-network
-#   depends_on:
-#     mariadb:
-#       condition: service_started
-# ******************************************
-
-# my-node:
-#   container_name: my-node
-#   image: manjaro/my-node:latest
-#   build:
-#     # Script to build image
-#     # The image is based on Manjaro:latest
-#     context: ./node
-#     dockerfile: Dockerfile
-#   # Allow start X window
-#   privileged: true
-#   ports:
-#     # Nodes and other default port available from localhost
-#     - "127.0.0.1:3000:3000"
-#     - "127.0.0.1:3001:3001"
-#     - "127.0.0.1:3002:3002"
-#     - "127.0.0.1:3003:3003"
-#     - "127.0.0.1:3004:3004"
-#     - "127.0.0.1:3005:3005"
-#   volumes:
-#     # mount X11 folder, needed for Electron
-#     - /tmp/.X11-unix:/tmp/.X11-unix
-#     - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
-#     # example: mount home projects into /builder (home of builder user)
-#     # - ~/Documents/projets/:/builder/projects
-#   environment:
-#     DISPLAY: $DISPLAY
-
-#   # WARNING: Do not override command !
-#     # command: nothing
-
-#   # keep container running
-#   tty: true
-#   networks:
-#     # Same network for all containers
-#     - my-dev-network
-#   depends_on:
-#     mariadb:
-#       condition: service_started
 
 networks:
   my-dev-network:
@@ -174,7 +73,5 @@ networks:
     name: my-dev-network
 
 volumes:
-  # Used by workpress
-  wordpress:
-  # Used by mariadb
-  db:
+  # Used by Postgres
+  db_postgres:
