@@ -15,57 +15,57 @@ services:
       # Use a docker volume to store data
       - db_postgres:/var/lib/postgresql/data
 
-  adminer:
-    container_name: adminer
-    image: adminer:latest
-    restart: always
-    ports:
-      - 8080:8080
-    networks:
-      # Same network for all containers
-      - my-dev-network
-    depends_on:
-      postgresql:
-        condition: service_started
+  # adminer:
+  #   container_name: adminer
+  #   image: adminer:latest
+  #   restart: always
+  #   ports:
+  #     - 8080:8080
+  #   networks:
+  #     # Same network for all containers
+  #     - my-dev-network
+  #   depends_on:
+  #     postgresql:
+  #       condition: service_started
 
-  my-node:
-    container_name: my-node
-    image: manjaro/my-node:latest
-    build:
-      # Script to build image
-      # The image is based on Manjaro:latest
-      context: ./node
-      dockerfile: Dockerfile
-    # Allow start X window
-    privileged: true
-    ports:
-      # Nodes and other default port available from localhost
-      - "127.0.0.1:3000:3000"
-      - "127.0.0.1:3001:3001"
-      - "127.0.0.1:3002:3002"
-      - "127.0.0.1:3003:3003"
-      - "127.0.0.1:3004:3004"
-      - "127.0.0.1:3005:3005"
-    volumes:
-      # mount X11 folder, needed for Electron
-      - /tmp/.X11-unix:/tmp/.X11-unix
-      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
-      # example: mount home projects into /builder (home of builder user)
-      - /home/pirik/Documents/oclock/block-B/:/builder/projects
-    environment:
-      DISPLAY: $DISPLAY
+  # my-node:
+  #   container_name: my-node
+  #   image: manjaro/my-node:latest
+  #   build:
+  #     # Script to build image
+  #     # The image is based on Manjaro:latest
+  #     context: ./node
+  #     dockerfile: Dockerfile
+  #   # Allow start X window
+  #   privileged: true
+  #   ports:
+  #     # Nodes and other default port available from localhost
+  #     - "127.0.0.1:3000:3000"
+  #     - "127.0.0.1:3001:3001"
+  #     - "127.0.0.1:3002:3002"
+  #     - "127.0.0.1:3003:3003"
+  #     - "127.0.0.1:3004:3004"
+  #     - "127.0.0.1:3005:3005"
+  #   volumes:
+  #     # mount X11 folder, needed for Electron
+  #     - /tmp/.X11-unix:/tmp/.X11-unix
+  #     - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+  #     # example: mount home projects into /builder (home of builder user)
+  #     - /home/pirik/Documents/oclock/block-B/:/builder/projects
+  #   environment:
+  #     DISPLAY: $DISPLAY
 
-    # WARNING: Do not override command !
-    # command: nothing
+  #   # WARNING: Do not override command !
+  #   # command: nothing
 
-    # keep container running
-    tty: true
-    networks:
-      # Same network for all containers
-      - my-dev-network
-    depends_on:
-      postgresql:
-        condition: service_started
+  #   # keep container running
+  #   tty: true
+  #   networks:
+  #     # Same network for all containers
+  #     - my-dev-network
+  #   depends_on:
+  #     postgresql:
+  #       condition: service_started
 
 networks:
   my-dev-network:
