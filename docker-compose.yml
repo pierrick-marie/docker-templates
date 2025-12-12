@@ -69,8 +69,8 @@ services:
 
 networks:
   my-dev-network:
-    external: false
-    name: my-dev-network
+    # external: false
+    # name: my-dev-network
 
 volumes:
   # Used by Postgres
