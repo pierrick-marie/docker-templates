@@ -1,0 +1,86 @@
+services:
+
+  # ******************************************
+  # MariaDB
+  # ******************************************
+  mariadb:
+    container_name: mariadb
+    image: mariadb:latest
+    ports:
+      # Available from localhost on port 3307
+      - "127.0.0.1:3307:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: p
+    networks:
+      # Same network for all containers
+      - my-dev-network
+    volumes:
+      # Use a docker volume to store data
+      - db:/var/lib/mysql
+
+  # ******************************************
+  # PHP My Admin
+  # ******************************************
+  phpmyadmin:
+    container_name: phpmyadmin
+    image: phpmyadmin:latest
+    restart: always
+    ports:
+      # Available from localhost on port 8001
+      - 127.0.0.1:8001:80
+    environment:
+      PMA_HOST: mariadb # hostname of the mariadb container
+      PMA_USER: root
+      PMA_PASSWORD: root
+    networks:
+      # Same network for all containers
+      - my-dev-network
+    depends_on:
+      mariadb:
+        condition: service_started
+
+  # ******************************************
+  # My Wordpress
+  # ******************************************
+  wordpress:
+    container_name: my-wordpress
+    image: wordpress/my-server:latest
+    build:
+      # Script to build image
+      context: ./wordpress
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      # Available from localhost on port 8002
+      - 8080:80
+    environment:
+      WORDPRESS_DB_HOST: mariadb
+      # Wordpress database configured in ./config/databases/01-wordpress.sql
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: p
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: false
+    networks:
+      # Same network for all containers
+      - my-dev-network
+    depends_on:
+      mariadb:
+        condition: service_started
+    user: "33:33"
+    volumes:
+      # Permanent volume, for VScode attached editor
+      - wordpress:/var/www
+      # Source code to edit
+      - /home/pirik/Documents/projets/web/voiles-et-visas/code/src/:/var/www/html
+
+networks:
+  my-dev-network:
+
+volumes:
+  # Used by workpress
+  wordpress:
+  # Used by mariadb
+  db:
